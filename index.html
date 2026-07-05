@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DashMaster Pro v2.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0f1a;
+            color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .dm-container {
+            background: #0f172a;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 850px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7);
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .dm-header {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .dm-logo {
+            font-weight: 800;
+            font-size: 18px;
+            background: linear-gradient(90deg, #60a5fa, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dm-version {
+            font-size: 10px;
+            background: #3b82f6;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .dm-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #10b981;
+        }
+
+        .dm-status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .dm-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            scrollbar-width: none;
+        }
+
+        .dm-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .dm-screen {
+            display: none;
+        }
+
+        .dm-screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dm-card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #334155;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .dm-card:active {
+            transform: scale(0.98);
+        }
+
+        .dm-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dm-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .dm-btn:hover {
+            background: #60a5fa;
+        }
+
+        .dm-btn-outline {
+            background: transparent;
+            border: 1px solid #334155;
+            color: #f1f5f9;
+        }
+
+        .dm-btn-outline:hover {
+            background: #334155;
+        }
+
+        .dm-btn-danger {
+            background: #ef4444;
+        }
+
+        .dm-btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .dm-btn-success {
+            background: #10b981;
+        }
+
+        .dm-btn-success:hover {
+            background: #059669;
+        }
+
+        .dm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .dm-stat {
+            text-align: center;
+        }
+
+        .dm-stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #60a5fa;
+        }
+
+        .dm-stat-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .dm-video-feed {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #3b82f6;
+        }
+
+        .dm-video-feed::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(59,130,246,0.03) 2px,
+                rgba(59,130,246,0.03) 4px
+            );
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            from { transform: translateY(-50%); }
+            to { transform: translateY(0); }
+        }
+
+        .dm-video-text {
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dm-rec-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(239,68,68,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        .dm-rec-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .dm-overlay-info {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: rgba(255,255,255,0.8);
+            z-index: 2;
+        }
+
+        .dm-overlay-info span {
+            background: rgba(0,0,0,0.5);
+            padding: 2px 8px;
+            border-radius: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .dm-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            background: #1e293b;
+            border-top: 1px solid #334155;
+            flex-shrink: 0;
+        }
+
+        .dm-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            color: #94a3b8;
+            font-size: 11px;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        .dm-nav-item.active {
+            color: #60a5fa;
+            background: rgba(59,130,246,0.1);
+        }
+
+        .dm-nav-item:hover {
+            color: #f1f5f9;
+        }
+
+        .dm-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .dm-list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dm-list-item:hover {
+            background: rgba(255,255,255,0.06);
+        }
+
+        .dm-list-item:active {
+            transform: scale(0.98);
+        }
+
+        .dm-thumb {
+            width: 60px;
+            height: 45px;
+            background: #334155;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .dm-list-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dm-list-title {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dm-list-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .dm-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .dm-badge-ai {
+            background: rgba(16,185,129,0.2);
+            color: #10b981;
+        }
+
+        .dm-badge-event {
+            background: rgba(245,158,11,0.2);
+            color: #f59e0b;
+        }
+
+        .dm-badge-connected {
+            background: rgba(16,185,129,0.2);
+            color: #10b981;
+        }
+
+        .dm-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .dm-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .dm-ai-detect {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .dm-ai-tag {
+            background: rgba(59,130,246,0.15);
+            border: 1px solid rgba(59,130,246,0.3);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #60a5fa;
+        }
+
+        .dm-toast {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #1e293b;
+            border: 1px solid #3b82f6;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 100;
+            white-space: nowrap;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .dm-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .dm-settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .dm-settings-row:last-child {
+            border-bottom: none;
+        }
+
+        .dm-toggle {
+            width: 44px;
+            height: 24px;
+            background: #334155;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .dm-toggle.active {
+            background: #3b82f6;
+        }
+
+        .dm-toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.2s;
+        }
+
+        .dm-toggle.active::after {
+            left: 22px;
+        }
+
+        .dm-speedo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 8px solid #334155;
+            border-top-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            margin: 0 auto;
+            position: relative;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .dm-speedo-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #60a5fa;
+            animation: counter-rotate 3s linear infinite;
+        }
+
+        @keyframes counter-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        .dm-speedo-unit {
+            font-size: 11px;
+            color: #94a3b8;
+            animation: counter-rotate 3s linear infinite;
+        }
+
+        .dm-map-placeholder {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 13px;
+            border: 1px dashed #334155;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dm-map-placeholder::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(59,130,246,0.1) 0%, transparent 70%);
+        }
+
+        /* WIFI CONNECT SCREEN */
+        .dm-wifi-hero {
+            text-align: center;
+            padding: 24px 16px;
+            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(16,185,129,0.1));
+            border-radius: 16px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(59,130,246,0.2);
+        }
+
+        .dm-wifi-icon-large {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .dm-wifi-status-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+
+        .dm-wifi-status-sub {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .dm-wifi-signal-bars {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 20px;
+        }
+
+        .dm-wifi-bar {
+            width: 5px;
+            background: #334155;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .dm-wifi-bar:nth-child(1) { height: 6px; }
+        .dm-wifi-bar:nth-child(2) { height: 10px; }
+        .dm-wifi-bar:nth-child(3) { height: 14px; }
+        .dm-wifi-bar:nth-child(4) { height: 18px; }
+
+        .dm-wifi-bar.active {
+            background: #10b981;
+        }
+
+        .dm-wifi-bar.active.weak {
+            background: #f59e0b;
+        }
+
+        .dm-wifi-network {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .dm-wifi-network:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(59,130,246,0.3);
+        }
+
+        .dm-wifi-network:active {
+            transform: scale(0.98);
+        }
+
+        .dm-wifi-network.selected {
+            background: rgba(59,130,246,0.1);
+            border-color: rgba(59,130,246,0.5);
+        }
+
+        .dm-wifi-network-locked {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .dm-wifi-input {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #f1f5f9;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .dm-wifi-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .dm-wifi-input::placeholder {
+            color: #64748b;
+        }
+
+        .dm-wifi-connected-info {
+            background: rgba(16,185,129,0.1);
+            border: 1px solid rgba(16,185,129,0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .dm-wifi-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .dm-wifi-info-label {
+            color: #94a3b8;
+        }
+
+        .dm-wifi-info-value {
+            color: #f1f5f9;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .dm-scanning {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .dm-scanning-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #334155;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .dm-connect-btn-fab {
+            position: absolute;
+            top: 70px;
+            right: 16px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(59,130,246,0.4);
+            z-index: 50;
+            transition: all 0.2s;
+        }
+
+        .dm-connect-btn-fab:hover {
+            transform: scale(1.1);
+            background: #60a5fa;
+        }
+
+        .dm-connect-btn-fab.connected {
+            background: #10b981;
+            box-shadow: 0 4px 15px rgba(16,185,129,0.4);
+        }
+
+        .dm-connect-btn-fab.connected:hover {
+            background: #059669;
+        }
+
+        .dm-wifi-back {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 16px;
+            padding: 4px 0;
+            background: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .dm-wifi-back:hover {
+            color: #f1f5f9;
+        }
+
+        .dm-wifi-step {
+            display: none;
+        }
+
+        .dm-wifi-step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dm-wifi-check {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(16,185,129,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 16px;
+        }
+
+        /* ONBOARDING SCREENS */
+        .dm-onboarding {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #0f172a;
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+        }
+
+        .dm-onboarding.active {
+            display: flex;
+        }
+
+        .dm-onboarding-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        .dm-onboarding-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .dm-onboarding-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #60a5fa, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dm-onboarding-desc {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+            max-width: 300px;
+            margin-bottom: 32px;
+        }
+
+        .dm-onboarding-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .dm-onboarding-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #334155;
+            transition: all 0.3s;
+        }
+
+        .dm-onboarding-dot.active {
+            background: #3b82f6;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .dm-onboarding-footer {
+            padding: 24px;
+            border-top: 1px solid #334155;
+        }
+
+        .dm-qr-frame {
+            width: 200px;
+            height: 200px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dm-qr-pattern {
+            width: 160px;
+            height: 160px;
+            background: 
+                repeating-linear-gradient(0deg, #000 0px, #000 8px, transparent 8px, transparent 16px),
+                repeating-linear-gradient(90deg, #000 0px, #000 8px, transparent 8px, transparent 16px);
+            opacity: 0.9;
+        }
+
+        .dm-qr-corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #3b82f6;
+        }
+
+        .dm-qr-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+        .dm-qr-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+        .dm-qr-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+        .dm-qr-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+        .dm-nfc-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(16,185,129,0.2));
+            border: 2px solid rgba(59,130,246,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 24px;
+            position: relative;
+        }
+
+        .dm-nfc-pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid rgba(59,130,246,0.5);
+            animation: nfc-pulse 2s infinite;
+        }
+
+        @keyframes nfc-pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .dm-permission-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .dm-permission-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(59,130,246,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .dm-permission-text {
+            flex: 1;
+        }
+
+        .dm-permission-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .dm-permission-desc {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .dm-permission-status {
+            font-size: 18px;
+        }
+
+        .dm-skip-link {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 12px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .dm-skip-link:hover {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="dm-container">
+        <!-- ONBOARDING OVERLAY -->
+        <div class="dm-onboarding active" id="onboarding">
+            <!-- Step 1: Splash -->
+            <div class="dm-onboarding-step active" id="ob-step-1">
+                <div class="dm-onboarding-content">
+                    <div class="dm-onboarding-icon">&#128663;</div>
+                    <div class="dm-onboarding-title">DashMaster Pro</div>
+                    <div class="dm-onboarding-desc">La dashcam inteligente mas avanzada. Con vision por computadora, conectividad 5GHz y evidencia forense legal.</div>
+                    <div class="dm-onboarding-dots">
+                        <div class="dm-onboarding-dot active"></div>
+                        <div class="dm-onboarding-dot"></div>
+                        <div class="dm-onboarding-dot"></div>
+                        <div class="dm-onboarding-dot"></div>
+                        <div class="dm-onboarding-dot"></div>
+                    </div>
+                </div>
+                <div class="dm-onboarding-footer">
+                    <button class="dm-btn" onclick="nextObStep(2)">Comenzar</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Permissions -->
+            <div class="dm-onboarding-step" id="ob-step-2" style="display:none;">
+                <div class="dm-onboarding-content" style="justify-content: flex-start; padding-top: 40px;">
+                    <div style="font-size: 48px; margin-bottom: 16px;">&#128272;</div>
+                    <div class="dm-onboarding-title" style="font-size: 20px;">Permisos necesarios</div>
+                    <div class="dm-onboarding-desc" style="margin-bottom: 20px;">Para que DashMaster Pro funcione correctamente, necesitamos los siguientes permisos:</div>
+
+                    <div style="width: 100%; max-width: 320px;">
+                        <div class="dm-permission-item">
+                            <div class="dm-permission-icon">&#128246;</div>
+                            <div class="dm-permission-text">
+                                <div class="dm-permission-title">WiFi y Redes</div>
+                                <div class="dm-permission-desc">Conectar con la camara via WiFi directo</div>
+                            </div>
+                            <div class="dm-permission-status" id="perm-wifi">&#9675;</div>
+                        </div>
+                        <div class="dm-permission-item">
+                            <div class="dm-permission-icon">&#128205;</div>
+                            <div class="dm-permission-text">
+                                <div class="dm-permission-title">Ubicacion</div>
+                                <div class="dm-permission-desc">GPS para geolocalizar eventos</div>
+                            </div>
+                            <div class="dm-permission-status" id="perm-gps">&#9675;</div>
+                        </div>
+                        <div class="dm-permission-item">
+                            <div class="dm-permission-icon">&#127909;</div>
+                            <div class="dm-permission-text">
+                                <div class="dm-permission-title">Camara y Microfono</div>
+                                <div class="dm-permission-desc">Previsualizacion y grabacion</div>
+                            </div>
+                            <div class="dm-permission-status" id="perm-cam">&#9675;</div>
+                        </div>
+                        <div class="dm-permission-item">
+                            <div class="dm-permission-icon">&#128190;</div>
+                            <div class="dm-permission-text">
+                                <div class="dm-permission-title">Almacenamiento</div>
+                                <div class="dm-permission-desc">Guardar videos y fotos localmente</div>
+                            </div>
+                            <div class="dm-permission-status" id="perm-storage">&#9675;</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dm-onboarding-footer">
+                    <button class="dm-btn" onclick="grantPermissions()">Conceder permisos</button>
+                    <button class="dm-skip-link" onclick="nextObStep(3)">Omitir por ahora</button>
+                </div>
+            </div>
+
+            <!-- Step 3: QR Pairing -->
+            <div class="dm-onboarding-step" id="ob-step-3" style="display:none;">
+                <div class="dm-onboarding-content" style="justify-content: flex-start; padding-top: 30px;">
+                    <div style="font-size: 36px; margin-bottom: 8px;">&#128269;</div>
+                    <div class="dm-onboarding-title" style="font-size: 20px;">Emparejar por QR</div>
+                    <div class="dm-onboarding-desc" style="margin-bottom: 20px;">Escanea el codigo QR en la pantalla de tu dashcam o en la caja del producto para vincularla automaticamente.</div>
+
+                    <div class="dm-qr-frame">
+                        <div class="dm-qr-pattern"></div>
+                        <div class="dm-qr-corner tl"></div>
+                        <div class="dm-qr-corner tr"></div>
+                        <div class="dm-qr-corner bl"></div>
+                        <div class="dm-qr-corner br"></div>
+                    </div>
+
+                    <div style="font-size: 13px; color: #94a3b8; margin-bottom: 8px;">O tambien puedes usar NFC</div>
+                    <button class="dm-btn dm-btn-outline" style="width: auto; padding: 10px 24px;" onclick="nextObStep(4)">
+                        <span style="font-size: 18px; margin-right: 6px;">&#128241;</span> Usar NFC
+                    </button>
+                </div>
+                <div class="dm-onboarding-footer">
+                    <button class="dm-btn" onclick="simulateQRScan()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        Simular escaneo QR
+                    </button>
+                    <button class="dm-skip-link" onclick="nextObStep(5)">Emparejar manualmente</button>
+                </div>
+            </div>
+
+            <!-- Step 4: NFC Pairing -->
+            <div class="dm-onboarding-step" id="ob-step-4" style="display:none;">
+                <div class="dm-onboarding-content">
+                    <div class="dm-nfc-icon">
+                        <div class="dm-nfc-pulse"></div>
+                        <span style="z-index:2;">&#128241;</span>
+                    </div>
+                    <div class="dm-onboarding-title" style="font-size: 20px;">Emparejar por NFC</div>
+                    <div class="dm-onboarding-desc">Acerca tu telefono a la zona NFC de la dashcam (generalmente en el lateral o parte frontal). Mantenlo cerca hasta que vibre.</div>
+                </div>
+                <div class="dm-onboarding-footer">
+                    <button class="dm-btn" onclick="simulateNFCTap()">Simular toque NFC</button>
+                    <button class="dm-skip-link" onclick="nextObStep(3)">Volver a QR</button>
+                </div>
+            </div>
+
+            <!-- Step 5: WiFi Connect (from onboarding) -->
+            <div class="dm-onboarding-step" id="ob-step-5" style="display:none;">
+                <div class="dm-onboarding-content" style="justify-content: flex-start; padding-top: 20px;">
+                    <div style="font-size: 36px; margin-bottom: 8px;">&#128246;</div>
+                    <div class="dm-onboarding-title" style="font-size: 20px;">Conectar via WiFi</div>
+                    <div class="dm-onboarding-desc" style="margin-bottom: 16px;">Selecciona la red WiFi de tu dashcam e ingresa la contrasena.</div>
+
+                    <div class="dm-wifi-hero" style="margin-bottom: 12px; padding: 16px;">
+                        <div class="dm-wifi-icon-large" style="font-size: 36px; margin-bottom: 8px;">&#128246;</div>
+                        <div class="dm-wifi-status-text" style="font-size: 16px;">Redes detectadas</div>
+                    </div>
+
+                    <div style="width: 100%; max-width: 320px;">
+                        <div class="dm-wifi-network" onclick="selectObNetwork('DashMaster_Pro_A3F2', true, this)">
+                            <div style="font-size: 24px;">&#128246;</div>
+                            <div style="flex:1; min-width:0;">
+                                <div class="dm-list-title">DashMaster_Pro_A3F2</div>
+                                <div class="dm-wifi-network-locked">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    Segura &bull; Senal excelente
+                                </div>
+                            </div>
+                            <div class="dm-wifi-signal-bars">
+                                <div class="dm-wifi-bar active"></div>
+                                <div class="dm-wifi-bar active"></div>
+                                <div class="dm-wifi-bar active"></div>
+                                <div class="dm-wifi-bar active"></div>
+                            </div>
+                        </div>
+                        <div class="dm-wifi-network" onclick="selectObNetwork('DashMaster_Rear_7B1C', true, this)">
+                            <div style="font-size: 24px;">&#128246;</div>
+                            <div style="flex:1; min-width:0;">
+                                <div class="dm-list-title">DashMaster_Rear_7B1C</div>
+                                <div class="dm-wifi-network-locked">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    Segura &bull; Senal buena
+                                </div>
+                            </div>
+                            <div class="dm-wifi-signal-bars">
+                                <div class="dm-wifi-bar active"></div>
+                                <div class="dm-wifi-bar active"></div>
+                                <div class="dm-wifi-bar active"></div>
+                                <div class="dm-wifi-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dm-onboarding-footer">
+                    <button class="dm-skip-link" onclick="finishOnboarding()">Omitir emparejamiento</button>
+                </div>
+            </div>
+
+            <!-- Step 5b: Password input in onboarding -->
+            <div class="dm-onboarding-step" id="ob-step-5b" style="display:none;">
+                <div class="dm-onboarding-content" style="justify-content: flex-start; padding-top: 40px;">
+                    <div style="font-size: 36px; margin-bottom: 8px;">&#128272;</div>
+                    <div class="dm-onboarding-title" style="font-size: 20px;">Contrasena WiFi</div>
+                    <div class="dm-onboarding-desc" style="margin-bottom: 20px;">Ingresa la contrasena de la red <strong id="ob-network-name" style="color:#60a5fa;">--</strong></div>
+
+                    <div style="width: 100%; max-width: 320px;">
+                        <input type="password" class="dm-wifi-input" id="ob-wifi-password" placeholder="Contrasena WiFi" value="">
+                        <div style="font-size: 12px; color: #64748b; margin-bottom: 16px; text-align: left;">La contrasena viene en la etiqueta bajo la camara o en el manual.</div>
+                    </div>
+                </div>
+                <div class="dm-onboarding-footer">
+                    <button class="dm-btn" onclick="connectObNetwork()">Conectar y continuar</button>
+                    <button class="dm-skip-link" onclick="backToObWifi()">Volver a redes</button>
+                </div>
+            </div>
+
+            <!-- Step 6: Success -->
+            <div class="dm-onboarding-step" id="ob-step-6" style="display:none;">
+                <div class="dm-onboarding-content">
+                    <div class="dm-wifi-check" style="width: 80px; height: 80px; font-size: 40px; margin-bottom: 24px;">&#10003;</div>
+                    <div class="dm-onboarding-title" style="font-size: 22px; color: #10b981; -webkit-text-fill-color: #10b981;">Listo para rodar</div>
+                    <div class="dm-onboarding-desc">Tu DashMaster Pro esta configurada y lista. La camara comenzara a grabar automaticamente al encender el vehiculo.</div>
+
+                    <div style="width: 100%; max-width: 280px; margin-top: 8px;">
+                        <div class="dm-wifi-connected-info" style="text-align: left;">
+                            <div class="dm-wifi-info-row">
+                                <span class="dm-wifi-info-label">Dispositivo</span>
+                                <span class="dm-wifi-info-value">DM-Pro 4K</span>
+                            </div>
+                            <div class="dm-wifi-info-row">
+                                <span class="dm-wifi-info-label">Firmware</span>
+                                <span class="dm-wifi-info-value">v2.1.4</span>
+                            </div>
+                            <div class="dm-wifi-info-row">
+                                <span class="dm-wifi-info-label">Bateria</span>
+                                <span class="dm-wifi-info-value" style="color: #10b981;">87%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dm-onboarding-footer">
+                    <button class="dm-btn dm-btn-success" onclick="finishOnboarding()">Ir al panel principal</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dm-header">
+            <div class="dm-logo">
+                <svg class="dm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #60a5fa;">
+                    <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+                DashMaster Pro
+                <span class="dm-version">v2.0</span>
+            </div>
+            <div class="dm-status" id="headerStatus">
+                <div class="dm-status-dot" id="headerDot"></div>
+                <span id="headerText">Sin camara</span>
+            </div>
+        </div>
+
+        <div class="dm-toast" id="dmToast">Mensaje</div>
+
+        <button class="dm-connect-btn-fab" id="fabConnect" onclick="openWifiScreen()" title="Conectar camara">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+        </button>
+
+        <div class="dm-content">
+            <!-- HOME SCREEN -->
+            <div class="dm-screen active" id="screen-home">
+                <div class="dm-card">
+                    <div class="dm-video-feed" id="liveFeed">
+                        <div class="dm-video-text">
+                            <div class="dm-rec-indicator">
+                                <div class="dm-rec-dot"></div>
+                                REC
+                            </div>
+                            <div style="font-size: 13px; color: #94a3b8;">Camara Frontal - 4K</div>
+                        </div>
+                        <div class="dm-overlay-info">
+                            <span id="speedOverlay">&#128663; 0 km/h</span>
+                            <span>&#128205; GPS Activo</span>
+                            <span id="liveTime">14:32:05</span>
+                        </div>
+                    </div>
+                    <div class="dm-ai-detect">
+                        <span class="dm-ai-tag">&#128665; Vehiculo detectado</span>
+                        <span class="dm-ai-tag">&#128678; Semaforo</span>
+                        <span class="dm-ai-tag">&#128207; 12m distancia</span>
+                    </div>
+                </div>
+
+                <div class="dm-grid">
+                    <div class="dm-card dm-stat">
+                        <div class="dm-stat-value" id="statTemp">32&#176;C</div>
+                        <div class="dm-stat-label">Temp. Camara</div>
+                    </div>
+                    <div class="dm-card dm-stat">
+                        <div class="dm-stat-value" id="statStorage">78%</div>
+                        <div class="dm-stat-label">Almacenamiento</div>
+                        <div class="dm-progress-bar">
+                            <div class="dm-progress-fill" style="width: 78%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Acciones Rapidas</div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="dm-btn" style="flex: 1;" onclick="showToast('&#128248; Foto capturada')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path></svg>
+                            Foto
+                        </button>
+                        <button class="dm-btn dm-btn-outline" style="flex: 1;" onclick="showToast('&#128274; Video protegido')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            Proteger
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Estado del Sistema</div>
+                    <div class="dm-grid">
+                        <div class="dm-stat">
+                            <div class="dm-stat-value" style="font-size: 18px; color: #10b981;">&#10003;</div>
+                            <div class="dm-stat-label">WiFi 5GHz</div>
+                        </div>
+                        <div class="dm-stat">
+                            <div class="dm-stat-value" style="font-size: 18px; color: #10b981;">&#10003;</div>
+                            <div class="dm-stat-label">GPS</div>
+                        </div>
+                        <div class="dm-stat">
+                            <div class="dm-stat-value" style="font-size: 18px; color: #10b981;">&#10003;</div>
+                            <div class="dm-stat-label">G-Sensor</div>
+                        </div>
+                        <div class="dm-stat">
+                            <div class="dm-stat-value" style="font-size: 18px; color: #f59e0b;">!</div>
+                            <div class="dm-stat-label">SD Card</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WIFI CONNECT SCREEN -->
+            <div class="dm-screen" id="screen-wifi">
+                <button class="dm-wifi-back" onclick="closeWifiScreen()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    Volver
+                </button>
+
+                <div class="dm-wifi-hero" id="wifiHero">
+                    <div class="dm-wifi-icon-large" id="wifiHeroIcon">&#128246;</div>
+                    <div class="dm-wifi-status-text" id="wifiHeroTitle">Conectar camara</div>
+                    <div class="dm-wifi-status-sub" id="wifiHeroSub">Escanea redes WiFi de tu dashcam</div>
+                </div>
+
+                <div class="dm-wifi-step active" id="wifi-step-scan">
+                    <div class="dm-card">
+                        <div class="dm-card-title">Redes Disponibles</div>
+                        <div class="dm-scanning" id="wifiScanning">
+                            <div class="dm-scanning-spinner"></div>
+                            Buscando camaras...
+                        </div>
+                        <div id="wifiNetworksList" style="display:none;">
+                            <div class="dm-wifi-network" onclick="selectNetwork('DashMaster_Pro_A3F2', true, this)">
+                                <div style="font-size: 24px;">&#128246;</div>
+                                <div style="flex:1; min-width:0;">
+                                    <div class="dm-list-title">DashMaster_Pro_A3F2</div>
+                                    <div class="dm-wifi-network-locked">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        Segura &bull; Senal excelente
+                                    </div>
+                                </div>
+                                <div class="dm-wifi-signal-bars">
+                                    <div class="dm-wifi-bar active"></div>
+                                    <div class="dm-wifi-bar active"></div>
+                                    <div class="dm-wifi-bar active"></div>
+                                    <div class="dm-wifi-bar active"></div>
+                                </div>
+                            </div>
+                            <div class="dm-wifi-network" onclick="selectNetwork('DashMaster_Rear_7B1C', true, this)">
+                                <div style="font-size: 24px;">&#128246;</div>
+                                <div style="flex:1; min-width:0;">
+                                    <div class="dm-list-title">DashMaster_Rear_7B1C</div>
+                                    <div class="dm-wifi-network-locked">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        Segura &bull; Senal buena
+                                    </div>
+                                </div>
+                                <div class="dm-wifi-signal-bars">
+                                    <div class="dm-wifi-bar active"></div>
+                                    <div class="dm-wifi-bar active"></div>
+                                    <div class="dm-wifi-bar active"></div>
+                                    <div class="dm-wifi-bar"></div>
+                                </div>
+                            </div>
+                            <div class="dm-wifi-network" onclick="selectNetwork('Viidure_AP_9X44', false, this)">
+                                <div style="font-size: 24px;">&#128246;</div>
+                                <div style="flex:1; min-width:0;">
+                                    <div class="dm-list-title">Viidure_AP_9X44</div>
+                                    <div class="dm-wifi-network-locked">
+                                        Abierta &bull; Senal media
+                                    </div>
+                                </div>
+                                <div class="dm-wifi-signal-bars">
+                                    <div class="dm-wifi-bar active weak"></div>
+                                    <div class="dm-wifi-bar active weak"></div>
+                                    <div class="dm-wifi-bar"></div>
+                                    <div class="dm-wifi-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dm-wifi-step" id="wifi-step-password">
+                    <div class="dm-card">
+                        <div class="dm-card-title">Conectar a <span id="selectedNetworkName">--</span></div>
+                        <p style="font-size: 13px; color: #94a3b8; margin-bottom: 12px;">Ingresa la contrasena de la red WiFi de tu dashcam. Generalmente viene en una etiqueta bajo la camara.</p>
+                        <input type="password" class="dm-wifi-input" id="wifiPassword" placeholder="Contrasena WiFi" value="">
+                        <button class="dm-btn" onclick="connectToNetwork()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                            Conectar
+                        </button>
+                        <button class="dm-btn dm-btn-outline" style="margin-top: 8px;" onclick="backToScan()">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dm-wifi-step" id="wifi-step-connecting">
+                    <div class="dm-card" style="text-align: center; padding: 40px 20px;">
+                        <div class="dm-scanning-spinner" style="width: 40px; height: 40px; margin: 0 auto 16px;"></div>
+                        <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Conectando...</div>
+                        <div style="font-size: 13px; color: #94a3b8;">Obteniendo IP &bull; Sincronizando reloj &bull; Verificando firmware</div>
+                    </div>
+                </div>
+
+                <div class="dm-wifi-step" id="wifi-step-connected">
+                    <div class="dm-card" style="text-align: center; padding: 32px 20px;">
+                        <div class="dm-wifi-check">&#10003;</div>
+                        <div style="font-size: 18px; font-weight: 700; margin-bottom: 4px; color: #10b981;">Conectado</div>
+                        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 20px;">DashMaster_Pro_A3F2</div>
+                    </div>
+
+                    <div class="dm-wifi-connected-info">
+                        <div class="dm-wifi-info-row">
+                            <span class="dm-wifi-info-label">Direccion IP</span>
+                            <span class="dm-wifi-info-value">192.168.50.12</span>
+                        </div>
+                        <div class="dm-wifi-info-row">
+                            <span class="dm-wifi-info-label">Gateway</span>
+                            <span class="dm-wifi-info-value">192.168.50.1</span>
+                        </div>
+                        <div class="dm-wifi-info-row">
+                            <span class="dm-wifi-info-label">Senal</span>
+                            <span class="dm-wifi-info-value">-42 dBm (Excelente)</span>
+                        </div>
+                        <div class="dm-wifi-info-row">
+                            <span class="dm-wifi-info-label">Frecuencia</span>
+                            <span class="dm-wifi-info-value">5.180 GHz</span>
+                        </div>
+                        <div class="dm-wifi-info-row">
+                            <span class="dm-wifi-info-label">Velocidad</span>
+                            <span class="dm-wifi-info-value">866 Mbps</span>
+                        </div>
+                        <div class="dm-wifi-info-row">
+                            <span class="dm-wifi-info-label">Modelo</span>
+                            <span class="dm-wifi-info-value">DM-Pro 4K (v2.1.4)</span>
+                        </div>
+                        <div class="dm-wifi-info-row">
+                            <span class="dm-wifi-info-label">Bateria camara</span>
+                            <span class="dm-wifi-info-value" style="color: #10b981;">87%</span>
+                        </div>
+                    </div>
+
+                    <button class="dm-btn dm-btn-success" onclick="closeWifiScreen()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Listo - Ir al panel
+                    </button>
+                    <button class="dm-btn dm-btn-outline" style="margin-top: 8px;" onclick="disconnectCamera()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+                        Desconectar camara
+                    </button>
+                </div>
+            </div>
+
+            <!-- LIBRARY SCREEN -->
+            <div class="dm-screen" id="screen-library">
+                <div class="dm-card">
+                    <div class="dm-card-title">Videos Recientes</div>
+                    <div class="dm-list-item" onclick="showToast('&#9654; Reproduciendo video...')">
+                        <div class="dm-thumb">&#127916;</div>
+                        <div class="dm-list-info">
+                            <div class="dm-list-title">Evento_G-Sensor_001</div>
+                            <div class="dm-list-meta">Hoy, 14:28 &bull; 45 MB &bull; 4K</div>
+                        </div>
+                        <span class="dm-badge dm-badge-event">EVENTO</span>
+                    </div>
+                    <div class="dm-list-item" onclick="showToast('&#9654; Reproduciendo video...')">
+                        <div class="dm-thumb">&#127916;</div>
+                        <div class="dm-list-info">
+                            <div class="dm-list-title">Recorrido_Ciudad_120</div>
+                            <div class="dm-list-meta">Hoy, 13:15 &bull; 128 MB &bull; 4K</div>
+                        </div>
+                        <span class="dm-badge dm-badge-ai">IA</span>
+                    </div>
+                    <div class="dm-list-item" onclick="showToast('&#9654; Reproduciendo video...')">
+                        <div class="dm-thumb">&#127916;</div>
+                        <div class="dm-list-info">
+                            <div class="dm-list-title">Deteccion_Placa_ABC123</div>
+                            <div class="dm-list-meta">Ayer, 18:42 &bull; 32 MB &bull; 4K</div>
+                        </div>
+                        <span class="dm-badge dm-badge-ai">IA</span>
+                    </div>
+                    <div class="dm-list-item" onclick="showToast('&#9654; Reproduciendo video...')">
+                        <div class="dm-thumb">&#128247;</div>
+                        <div class="dm-list-info">
+                            <div class="dm-list-title">Foto_Emergencia_003</div>
+                            <div class="dm-list-meta">Ayer, 09:10 &bull; 8 MB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Almacenamiento Cloud</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 13px; color: #94a3b8;">Plan Pro - 100GB</span>
+                        <span style="font-size: 13px; color: #60a5fa; font-weight: 600;">42% usado</span>
+                    </div>
+                    <div class="dm-progress-bar">
+                        <div class="dm-progress-fill" style="width: 42%"></div>
+                    </div>
+                    <button class="dm-btn" style="margin-top: 12px;" onclick="showToast('&#9729; Sincronizacion iniciada')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                        Sincronizar ahora
+                    </button>
+                </div>
+            </div>
+
+            <!-- EDITOR SCREEN -->
+            <div class="dm-screen" id="screen-editor">
+                <div class="dm-card">
+                    <div class="dm-card-title">Editor IA Avanzado</div>
+                    <div class="dm-video-feed" style="height: 180px; border-color: #f59e0b;">
+                        <div class="dm-video-text">
+                            <div style="font-size: 40px;">&#9986;</div>
+                            <div style="font-size: 13px; color: #94a3b8;">Selecciona un video para editar</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Herramientas IA</div>
+                    <div class="dm-grid" style="gap: 8px;">
+                        <button class="dm-btn dm-btn-outline" style="padding: 10px; font-size: 12px;" onclick="showToast('&#129302; Analizando video con IA...')">
+                            <div style="font-size: 20px; margin-bottom: 4px;">&#128269;</div>
+                            Deteccion de eventos
+                        </button>
+                        <button class="dm-btn dm-btn-outline" style="padding: 10px; font-size: 12px;" onclick="showToast('&#127912; Aplicando filtros AR...')">
+                            <div style="font-size: 20px; margin-bottom: 4px;">&#127912;</div>
+                            Filtros AR
+                        </button>
+                        <button class="dm-btn dm-btn-outline" style="padding: 10px; font-size: 12px;" onclick="showToast('&#128205; Extrayendo datos GPS...')">
+                            <div style="font-size: 20px; margin-bottom: 4px;">&#128506;</div>
+                            Overlay GPS
+                        </button>
+                        <button class="dm-btn dm-btn-outline" style="padding: 10px; font-size: 12px;" onclick="showToast('&#127925; Anadiendo musica...')">
+                            <div style="font-size: 20px; margin-bottom: 4px;">&#127925;</div>
+                            Musica & FX
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Plantillas Inteligentes</div>
+                    <div class="dm-list-item" style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3);">
+                        <div class="dm-thumb" style="background: rgba(59,130,246,0.2);">&#9889;</div>
+                        <div class="dm-list-info">
+                            <div class="dm-list-title">Resumen de viaje</div>
+                            <div class="dm-list-meta">Auto-generado &bull; 30 seg</div>
+                        </div>
+                    </div>
+                    <div class="dm-list-item">
+                        <div class="dm-thumb">&#128663;</div>
+                        <div class="dm-list-info">
+                            <div class="dm-list-title">Incidente documentado</div>
+                            <div class="dm-list-meta">Forense &bull; Datos GPS incluidos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANALYTICS SCREEN -->
+            <div class="dm-screen" id="screen-analytics">
+                <div class="dm-card">
+                    <div class="dm-card-title">Panel de Conduccion</div>
+                    <div class="dm-speedo">
+                        <div class="dm-speedo-value" id="speedValue">0</div>
+                        <div class="dm-speedo-unit">km/h</div>
+                    </div>
+                    <div style="text-align: center; margin-top: 12px; font-size: 12px; color: #94a3b8;">
+                        Velocidad promedio: 45 km/h
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Mapa de Recorrido</div>
+                    <div class="dm-map-placeholder">
+                        <div style="z-index: 2; display: flex; align-items: center; gap: 8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                            Mapa interactivo en tiempo real
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dm-grid">
+                    <div class="dm-card dm-stat">
+                        <div class="dm-stat-value" style="color: #10b981;">142</div>
+                        <div class="dm-stat-label">km recorridos</div>
+                    </div>
+                    <div class="dm-card dm-stat">
+                        <div class="dm-stat-value" style="color: #f59e0b;">3</div>
+                        <div class="dm-stat-label">Eventos detectados</div>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Puntuacion de Conduccion</div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="width: 60px; height: 60px; border-radius: 50%; border: 4px solid #10b981; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #10b981;">92</div>
+                        <div style="flex: 1;">
+                            <div style="font-size: 14px; font-weight: 600;">Excelente</div>
+                            <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Mejor que el 87% de conductores</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS SCREEN -->
+            <div class="dm-screen" id="screen-settings">
+                <div class="dm-card">
+                    <div class="dm-card-title">Conectividad</div>
+                    <div class="dm-settings-row">
+                        <span>WiFi 5GHz</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="dm-settings-row">
+                        <span>Bluetooth OBD-II</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="dm-settings-row">
+                        <span>Cloud Sync</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Grabacion</div>
+                    <div class="dm-settings-row">
+                        <span>Resolucion 4K@60fps</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="dm-settings-row">
+                        <span>Vision Nocturna IA</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="dm-settings-row">
+                        <span>Estabilizacion Digital</span>
+                        <div class="dm-toggle" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="dm-settings-row">
+                        <span>Reconocimiento de Placas</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                </div>
+
+                <div class="dm-card">
+                    <div class="dm-card-title">Alertas Inteligentes</div>
+                    <div class="dm-settings-row">
+                        <span>Colision Frontal</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="dm-settings-row">
+                        <span>Cambio de Carril</span>
+                        <div class="dm-toggle active" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                    <div class="dm-settings-row">
+                        <span>Deteccion de Fatiga</span>
+                        <div class="dm-toggle" onclick="this.classList.toggle('active')"></div>
+                    </div>
+                </div>
+
+                <button class="dm-btn dm-btn-danger" style="margin-top: 8px;" onclick="showToast('&#9888; Deseas restablecer la camara?')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                    Restablecer Camara
+                </button>
+            </div>
+        </div>
+
+        <div class="dm-nav">
+            <button class="dm-nav-item active" onclick="switchScreen('home', this)">
+                <svg class="dm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Inicio
+            </button>
+            <button class="dm-nav-item" onclick="switchScreen('library', this)">
+                <svg class="dm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                Biblioteca
+            </button>
+            <button class="dm-nav-item" onclick="switchScreen('editor', this)">
+                <svg class="dm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                Editor
+            </button>
+            <button class="dm-nav-item" onclick="switchScreen('analytics', this)">
+                <svg class="dm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                Analisis
+            </button>
+            <button class="dm-nav-item" onclick="switchScreen('settings', this)">
+                <svg class="dm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                Ajustes
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let isConnected = false;
+        let selectedNetwork = '';
+        let previousScreen = 'home';
+        let obSelectedNetwork = '';
+
+        // Onboarding functions
+        function nextObStep(step) {
+            document.querySelectorAll('.dm-onboarding-step').forEach(s => s.style.display = 'none');
+            document.getElementById('ob-step-' + step).style.display = 'flex';
+            updateObDots(step);
+        }
+
+        function updateObDots(activeStep) {
+            const dots = document.querySelectorAll('.dm-onboarding-dot');
+            dots.forEach((d, i) => {
+                if (i + 1 === activeStep) d.classList.add('active');
+                else d.classList.remove('active');
+            });
+        }
+
+        function grantPermissions() {
+            const statuses = ['perm-wifi', 'perm-gps', 'perm-cam', 'perm-storage'];
+            let delay = 0;
+            statuses.forEach(id => {
+                setTimeout(() => {
+                    document.getElementById(id).innerHTML = '&#10003;';
+                    document.getElementById(id).style.color = '#10b981';
+                }, delay);
+                delay += 400;
+            });
+            setTimeout(() => {
+                nextObStep(3);
+            }, delay + 500);
+        }
+
+        function simulateQRScan() {
+            showToast('&#128269; Escaneando codigo QR...');
+            setTimeout(() => {
+                nextObStep(6);
+                isConnected = true;
+                updateConnectionStatus(true);
+            }, 2000);
+        }
+
+        function simulateNFCTap() {
+            showToast('&#128241; Detectando NFC...');
+            setTimeout(() => {
+                showToast('&#128241; Dispositivo NFC detectado');
+                setTimeout(() => {
+                    nextObStep(6);
+                    isConnected = true;
+                    updateConnectionStatus(true);
+                }, 1000);
+            }, 1500);
+        }
+
+        function selectObNetwork(name, isLocked, el) {
+            document.querySelectorAll('#ob-step-5 .dm-wifi-network').forEach(n => n.classList.remove('selected'));
+            el.classList.add('selected');
+            obSelectedNetwork = name;
+            if (isLocked) {
+                document.getElementById('ob-network-name').textContent = name;
+                document.getElementById('ob-wifi-password').value = '';
+                nextObStep('5b');
+            } else {
+                connectObNetwork();
+            }
+        }
+
+        function backToObWifi() {
+            nextObStep(5);
+        }
+
+        function connectObNetwork() {
+            showToast('&#128246; Conectando a ' + obSelectedNetwork + '...');
+            setTimeout(() => {
+                nextObStep(6);
+                isConnected = true;
+                updateConnectionStatus(true);
+            }, 2000);
+        }
+
+        function finishOnboarding() {
+            document.getElementById('onboarding').classList.remove('active');
+            showToast('&#128663; Bienvenido a DashMaster Pro v2.0');
+        }
+
+        // Main app functions
+        function switchScreen(screenName, btn) {
+            if (screenName === 'wifi') return;
+            document.querySelectorAll('.dm-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + screenName).classList.add('active');
+            document.querySelectorAll('.dm-nav-item').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            previousScreen = screenName;
+        }
+
+        function openWifiScreen() {
+            document.querySelectorAll('.dm-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-wifi').classList.add('active');
+            document.querySelectorAll('.dm-nav-item').forEach(b => b.classList.remove('active'));
+
+            if (!isConnected) {
+                resetWifiSteps();
+                document.getElementById('wifiScanning').style.display = 'flex';
+                document.getElementById('wifiNetworksList').style.display = 'none';
+                setTimeout(() => {
+                    document.getElementById('wifiScanning').style.display = 'none';
+                    document.getElementById('wifiNetworksList').style.display = 'block';
+                }, 2000);
+            } else {
+                showWifiStep('wifi-step-connected');
+                document.getElementById('wifiHeroTitle').textContent = 'Conectado';
+                document.getElementById('wifiHeroSub').textContent = 'DashMaster_Pro_A3F2';
+                document.getElementById('wifiHeroIcon').textContent = '&#10003;';
+                document.getElementById('wifiHero').style.background = 'linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.2))';
+                document.getElementById('wifiHero').style.borderColor = 'rgba(16,185,129,0.3)';
+            }
+        }
+
+        function closeWifiScreen() {
+            document.querySelectorAll('.dm-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + previousScreen).classList.add('active');
+            const navItems = document.querySelectorAll('.dm-nav-item');
+            const screenMap = {'home':0, 'library':1, 'editor':2, 'analytics':3, 'settings':4};
+            navItems.forEach(b => b.classList.remove('active'));
+            if (screenMap[previousScreen] !== undefined) navItems[screenMap[previousScreen]].classList.add('active');
+        }
+
+        function resetWifiSteps() {
+            document.querySelectorAll('.dm-wifi-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('wifi-step-scan').classList.add('active');
+            document.querySelectorAll('.dm-wifi-network').forEach(n => n.classList.remove('selected'));
+            document.getElementById('wifiHeroTitle').textContent = 'Conectar camara';
+            document.getElementById('wifiHeroSub').textContent = 'Escanea redes WiFi de tu dashcam';
+            document.getElementById('wifiHeroIcon').textContent = '&#128246;';
+            document.getElementById('wifiHero').style.background = '';
+            document.getElementById('wifiHero').style.borderColor = '';
+        }
+
+        function showWifiStep(stepId) {
+            document.querySelectorAll('.dm-wifi-step').forEach(s => s.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+
+        function selectNetwork(name, isLocked, el) {
+            document.querySelectorAll('.dm-wifi-network').forEach(n => n.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedNetwork = name;
+
+            if (isLocked) {
+                document.getElementById('selectedNetworkName').textContent = name;
+                document.getElementById('wifiPassword').value = '';
+                showWifiStep('wifi-step-password');
+            } else {
+                connectToNetwork();
+            }
+        }
+
+        function backToScan() {
+            showWifiStep('wifi-step-scan');
+            document.querySelectorAll('.dm-wifi-network').forEach(n => n.classList.remove('selected'));
+        }
+
+        function connectToNetwork() {
+            showWifiStep('wifi-step-connecting');
+            setTimeout(() => {
+                isConnected = true;
+                updateConnectionStatus(true);
+                showWifiStep('wifi-step-connected');
+                document.getElementById('wifiHeroTitle').textContent = 'Conectado';
+                document.getElementById('wifiHeroSub').textContent = selectedNetwork || 'DashMaster_Pro_A3F2';
+                document.getElementById('wifiHeroIcon').textContent = '&#10003;';
+                document.getElementById('wifiHero').style.background = 'linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.2))';
+                document.getElementById('wifiHero').style.borderColor = 'rgba(16,185,129,0.3)';
+                showToast('&#128246; Camara conectada exitosamente');
+            }, 2500);
+        }
+
+        function disconnectCamera() {
+            isConnected = false;
+            updateConnectionStatus(false);
+            resetWifiSteps();
+            showToast('&#128246; Camara desconectada');
+            setTimeout(() => {
+                document.getElementById('wifiScanning').style.display = 'flex';
+                document.getElementById('wifiNetworksList').style.display = 'none';
+                setTimeout(() => {
+                    document.getElementById('wifiScanning').style.display = 'none';
+                    document.getElementById('wifiNetworksList').style.display = 'block';
+                }, 1500);
+            }, 300);
+        }
+
+        function updateConnectionStatus(connected) {
+            const fab = document.getElementById('fabConnect');
+            const dot = document.getElementById('headerDot');
+            const text = document.getElementById('headerText');
+            if (connected) {
+                fab.classList.add('connected');
+                dot.style.background = '#10b981';
+                text.textContent = 'Camara vinculada';
+                text.style.color = '#10b981';
+            } else {
+                fab.classList.remove('connected');
+                dot.style.background = '#f59e0b';
+                text.textContent = 'Sin camara';
+                text.style.color = '#f59e0b';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('dmToast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        setInterval(() => {
+            const now = new Date();
+            const el = document.getElementById('liveTime');
+            if (el) el.textContent = now.toLocaleTimeString('es-ES');
+        }, 1000);
+
+        let speed = 0;
+        setInterval(() => {
+            speed = Math.floor(Math.random() * 80);
+            const el = document.getElementById('speedValue');
+            if (el) el.textContent = speed;
+            const feedSpeed = document.getElementById('speedOverlay');
+            if (feedSpeed) feedSpeed.textContent = '&#128663; ' + speed + ' km/h';
+        }, 3000);
+
+        setInterval(() => {
+            const temp = 28 + Math.floor(Math.random() * 10);
+            const el = document.getElementById('statTemp');
+            if (el) el.textContent = temp + '&#176;C';
+        }, 5000);
+    </script>
+</body>
+</html>
